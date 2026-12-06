@@ -1,0 +1,226 @@
+/* style.css: the look of every page. Clean and flat: white background,
+   light grey lines, dark grey text, and ONE accent colour (teal) for links,
+   buttons and status labels. Statuses differ by fill vs outline, and the
+   status name is always written out. */
+
+:root {
+  --accent: #0f6e6e;       /* teal: the only colour */
+  --accent-light: #e7f1f1; /* very light teal, used sparingly */
+  --text: #222222;
+  --muted: #666666;
+  --line: #e2e2e2;
+  --bg: #ffffff;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  background: var(--bg);
+  color: var(--text);
+}
+
+a { color: var(--accent); }
+
+/* ---- Header ---- */
+.top { border-bottom: 1px solid var(--line); }
+.top-inner {
+  max-width: 760px; margin: 0 auto; padding: 14px 16px;
+  display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 16px;
+}
+.brand { color: var(--accent); font-weight: 700; font-size: 1.15rem; text-decoration: none; }
+.top-links { display: flex; gap: 16px; color: var(--muted); }
+.top-links a { color: var(--text); text-decoration: none; }
+.top-links a:hover { color: var(--accent); text-decoration: underline; }
+
+main { max-width: 760px; margin: 0 auto; padding: 20px 16px 48px; }
+
+/* ---- Data freshness ---- */
+.freshness { margin: 0 0 12px; font-size: 0.85rem; color: var(--muted); }
+
+/* ---- Summary tiles (each one jumps to the section with the same name) ---- */
+.tiles {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  border: 1px solid var(--line); border-radius: 4px; margin-bottom: 24px;
+}
+.tile {
+  display: flex; flex-direction: column; gap: 2px; padding: 12px 14px;
+  color: var(--text); text-decoration: none; border-left: 1px solid var(--line);
+}
+.tile:first-child { border-left: 0; }
+.tile:hover { background: var(--accent-light); }
+.tile-label { font-size: 0.85rem; font-weight: 600; }
+.tile strong { font-size: 1.5rem; font-weight: 700; color: var(--accent); line-height: 1.2; }
+.tile small { font-size: 0.78rem; color: var(--muted); line-height: 1.35; }
+@media (max-width: 560px) {
+  .tiles { grid-template-columns: 1fr 1fr; }
+  .tile:nth-child(3) { border-left: 0; }
+  .tile:nth-child(n+3) { border-top: 1px solid var(--line); }
+}
+
+/* Grey number next to a section title, e.g. "Order now 4" */
+.count { color: var(--muted); font-weight: 400; }
+
+/* ---- Cards (rows separated by lines) ---- */
+.card {
+  padding: 16px 0 16px 16px;
+  border-bottom: 1px solid var(--line);
+  border-left: 3px solid transparent;
+}
+.card h3 { margin: 4px 0 10px; font-size: 1.05rem; font-weight: 600; }
+.card h3 a { color: var(--text); text-decoration: none; }
+.card h3 a:hover { color: var(--accent); text-decoration: underline; }
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.code { color: var(--muted); font-size: 0.85rem; font-family: ui-monospace, Consolas, monospace; }
+
+/* Status labels: one colour, told apart by fill vs outline */
+.badge {
+  display: inline-block; padding: 1px 8px; border-radius: 3px;
+  font-size: 0.75rem; font-weight: 700; letter-spacing: 0.4px;
+  color: var(--muted); border: 1px solid var(--line);
+}
+.status-supplier-late,
+.status-order-now { border-left-color: var(--accent); }
+.status-supplier-late .badge,
+.status-order-now .badge,
+.status-runs-out-before-delivery .badge { background: var(--accent); border-color: var(--accent); color: #fff; }
+.status-order-soon .badge { border-color: var(--accent); color: var(--accent); }
+
+/* ---- Groups on the Monday screen ---- */
+.group { margin-bottom: 28px; }
+.group-title { margin: 0; font-size: 1.1rem; font-weight: 700; }
+.group-title .count { font-size: 0.95rem; }
+.group-desc { margin: 2px 0 4px; color: var(--muted); font-size: 0.9rem; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+
+.headline { margin: 0 0 4px; font-weight: 700; }
+.action { margin: 8px 0 0; font-size: 0.95rem; }
+.action strong { color: var(--accent); }
+.stuck .badge { border-color: var(--accent); color: var(--accent); }
+
+/* ---- Stuck with: short cards, one per lot ---- */
+.stuck-group { margin-top: 36px; }
+.stuck-card { padding: 12px 0 12px 16px; }
+.stuck-card h3 { margin: 4px 0 4px; }
+.stuck-card .badge { border-color: var(--accent); color: var(--accent); }
+.stuck-card .badge.solid { background: var(--accent); color: #fff; }
+.tag-harbor {
+  display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 3px;
+  font-size: 0.75rem; font-weight: 700; color: var(--accent); background: var(--accent-light);
+}
+.stuck-line { margin: 0 0 2px; font-size: 0.95rem; }
+.stuck-value { margin: 4px 0 0; font-weight: 700; }
+.section .stuck-card { padding-left: 0; }
+.section .stuck-card:last-child { border-bottom: 0; }
+
+/* "Handled" line in place of the "I've ordered this" button */
+.handled { font-size: 0.9rem; color: var(--accent); background: var(--accent-light); padding: 4px 10px; border-radius: 4px; }
+.hold-note { margin: -4px 0 8px; font-size: 0.85rem; color: var(--muted); }
+
+/* "See why" link and "I've ordered this" button at the bottom of each card */
+.card-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; margin: 12px 0 0; }
+.card-links a { font-weight: 600; text-decoration: none; }
+.card-links a:hover { text-decoration: underline; }
+.button-link {
+  display: inline-block; padding: 6px 14px; border: 1px solid var(--accent); border-radius: 4px;
+  color: var(--accent); background: #fff;
+}
+.button-link:hover { background: var(--accent-light); text-decoration: none !important; }
+
+/* Key facts: small labelled grid */
+.facts {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px 16px; margin: 0 0 10px;
+}
+.facts dt { font-size: 0.75rem; color: var(--muted); }
+.facts dd { margin: 0; font-weight: 600; }
+.facts small { display: block; font-weight: 400; color: var(--muted); }
+.fact-order dd { color: var(--accent); }
+
+.why { margin: 0; color: var(--muted); font-size: 0.95rem; }
+
+.ok-list summary {
+  cursor: pointer; padding: 14px 0; color: var(--accent); font-weight: 600;
+  border-bottom: 1px solid var(--line);
+}
+.ok-list summary small { color: var(--muted); font-weight: 400; margin-left: 6px; }
+.ok-list[open] summary { margin-bottom: 4px; }
+
+.empty { padding: 16px 0; color: var(--muted); }
+
+/* ---- Item and settings pages ---- */
+.back { display: inline-block; margin-bottom: 8px; text-decoration: none; font-size: 0.95rem; }
+.back:hover { text-decoration: underline; }
+.page-title { margin: 4px 0 8px; font-size: 1.35rem; font-weight: 700; }
+.hero { padding-top: 8px; }
+.hero .why { color: var(--text); font-size: 1rem; }
+.section { padding: 20px 0; border-left: 0; }
+.section h3 { margin: 0 0 12px; font-size: 1rem; }
+.section h3 small { color: var(--muted); font-weight: 400; }
+.hint { color: var(--muted); margin: 8px 0 0; font-size: 0.9rem; }
+
+.notice {
+  padding: 10px 14px; margin: 0 0 14px; border: 1px solid var(--accent);
+  border-radius: 4px; color: var(--accent); font-weight: 600;
+}
+.notice.ok { background: var(--accent-light); }
+.notice.bad { background: #fff; }
+.notice ul { margin: 6px 0 0; padding-left: 20px; font-weight: 400; color: var(--text); }
+.notice p { margin: 0; }
+
+/* Tables scroll sideways on a narrow phone */
+table { width: 100%; border-collapse: collapse; display: block; overflow-x: auto; }
+th, td { text-align: left; padding: 7px 14px 7px 0; white-space: nowrap; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 400; font-size: 0.8rem; }
+.num { text-align: right; }
+
+.weeks { display: table; }
+.weeks td { border-bottom: 0; padding-top: 4px; padding-bottom: 4px; }
+.weeks .bar-cell { width: 100%; }
+.bar { display: block; height: 10px; min-width: 2px; background: var(--accent); }
+
+/* Item page: lots inside the 6-month expiry line, Dana's notes, "Show details" */
+.short-life { background: var(--accent-light); color: var(--accent); font-weight: 600; padding: 1px 5px; border-radius: 3px; }
+.note-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line);
+}
+.note-row small { display: block; color: var(--muted); }
+.order-form small { color: var(--muted); font-size: 0.8rem; }
+.more > summary {
+  cursor: pointer; padding: 14px 0; color: var(--accent); font-weight: 600;
+  border-bottom: 1px solid var(--line);
+}
+
+/* ---- Forms and buttons ---- */
+.order-form { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; }
+.order-form label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; color: var(--muted); }
+.order-form .wide { flex: 1 1 220px; }
+input {
+  font: inherit; color: var(--text); padding: 8px 10px;
+  border: 1px solid #c8c8c8; border-radius: 4px; background: #fff;
+}
+input:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: var(--accent); }
+button {
+  font: inherit; font-weight: 600; padding: 8px 20px; border: 1px solid var(--accent);
+  border-radius: 4px; background: var(--accent); color: #fff; cursor: pointer;
+}
+button:hover { background: #0b5858; }
+button.small {
+  padding: 2px 10px; font-size: 0.8rem; font-weight: 400;
+  background: #fff; color: var(--accent);
+}
+button.small:hover { background: var(--accent-light); }
+
+/* ---- Settings ---- */
+.setting-row {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+  gap: 6px 16px; padding: 10px 0; border-bottom: 1px solid var(--line);
+}
+.setting-row:last-child { border-bottom: 0; }
+.setting-name .hint { display: block; margin: 0; font-size: 0.85rem; }
+.setting-input { white-space: nowrap; color: var(--muted); }
+.setting-input input { width: 5.5em; text-align: right; }
+.changed { color: var(--accent); font-weight: 600; }

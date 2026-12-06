@@ -1,0 +1,75 @@
+{#
+  monday.html: Dana's Monday screen.
+  Top: when the stock was counted, then four labelled tiles that work as a menu: each jumps to
+  the section with the same name, in the same order (Order now, Delivery at risk, Order soon,
+  Stuck with). Then the OK items folded away, and last the "Stuck with" lots
+  (expired, under 6 months left, discontinued, or too much at Harbor).
+#}
+{% extends "base.html" %}
+{% from "_card.html" import item_card, stuck_card %}
+
+{% block content %}
+  <p class="freshness {{ 'stale' if freshness.stale }}">
+    {% if freshness.as_of %}
+      Stock counted {{ freshness.as_of | nice_date }}
+    {% else %}
+      We can't tell when the stock was counted
+    {% endif %}
+  </p>
+  {% if freshness.stale %}
+    <p class="notice bad">
+      {% if freshness.as_of %}The stock count is {{ freshness.age_days }} days old, so these numbers may be out of date.
+      {% else %}Run load_data.py to load the latest data.{% endif %}
+    </p>
+  {% endif %}
+
+  <section class="tiles">
+    <a href="#order-now" class="tile" title="Will run out before a new order could arrive.">
+      <span class="tile-label">Order now</span>
+      <strong>{{ summary.order_now }}</strong>
+      <small>Runs out before a new order could arrive</small>
+    </a>
+    <a href="#delivery-at-risk" class="tile" title="Already ordered, but late or arriving after you run out.">
+      <span class="tile-label">Delivery at risk</span>
+      <strong>{{ summary.delivery_at_risk }}</strong>
+      <small>Ordered, but late or lands after you run out</small>
+    </a>
+    <a href="#order-soon" class="tile" title="Fine today, but order within 2 weeks.">
+      <span class="tile-label">Order soon</span>
+      <strong>{{ summary.order_soon }}</strong>
+      <small>Order within the next 2 weeks</small>
+    </a>
+    <a href="#stuck-with" class="tile" title="Expired, under 6 months left, discontinued, or long stock at Harbor.">
+      <span class="tile-label">Stuck with</span>
+      <strong>${{ "{:,.0f}".format(summary.stuck_value) }}</strong>
+      <small>{{ summary.stuck_lots }} lots at risk: expired, under 6 months left, discontinued or long at Harbor</small>
+    </a>
+  </section>
+
+  {% for g in groups %}
+    <section class="group" id="{{ g.id }}">
+      <h2 class="group-title">{{ g.label }} <span class="count">{{ g.cards | length }}</span></h2>
+      <p class="group-desc">{{ g.description }}</p>
+      {% for r in g.cards %}{{ item_card(r) }}{% endfor %}
+    </section>
+  {% else %}
+    <p class="empty">Nothing needs ordering this week.</p>
+  {% endfor %}
+
+  {% if ok_items %}
+    <details class="ok-list">
+      <summary>{{ ok_items | length }} items are OK. Tap to view</summary>
+      {% for r in ok_items %}{{ item_card(r) }}{% endfor %}
+    </details>
+  {% endif %}
+
+  <section class="group stuck-group" id="stuck-with">
+    <h2 class="group-title">Stuck with <span class="count">{{ stuck | length }}</span></h2>
+    <p class="group-desc">Expired, under 6 months left, discontinued, or too much at Harbor. Worst first.</p>
+    {% for s in stuck %}
+      {{ stuck_card(s) }}
+    {% else %}
+      <p class="empty">Nothing stuck right now.</p>
+    {% endfor %}
+  </section>
+{% endblock %}

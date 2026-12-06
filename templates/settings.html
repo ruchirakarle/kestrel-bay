@@ -1,0 +1,64 @@
+{#
+  settings.html: Dana's settings. Lead time for each vendor we reorder from,
+  and the two safety-stock numbers. Saving updates the Monday screen right away.
+#}
+{% extends "base.html" %}
+
+{% block title %}Settings · Kestrel Bay{% endblock %}
+
+{% block content %}
+  <a href="/" class="back">← Monday screen</a>
+  <h2 class="page-title">Settings</h2>
+
+  {% if message %}<p class="notice ok">{{ message }}</p>{% endif %}
+  {% if problems %}
+    <div class="notice bad">
+      <p>Nothing was saved. Please fix:</p>
+      <ul>{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul>
+    </div>
+  {% endif %}
+
+  <form method="post" action="/settings">
+    <section class="card section">
+      <h3>Lead times</h3>
+      <p class="hint">Days from placing an order until it arrives.</p>
+      {% for r in rows %}
+        {% set key = lead_key(r.vendor_code) %}
+        <label class="setting-row">
+          <span class="setting-name">
+            <strong>{{ r.vendor_name }}</strong> ({{ r.country }})
+            <span class="hint">
+              {{ r.item_count }} {{ "item" if r.item_count == 1 else "items" }} ·
+              {% if r.edited %}<strong class="changed">changed from {{ r.default }}</strong>
+              {% else %}default {{ r.default }}{% if r.default_source == "file" %} (from the vendor file){% endif %}{% endif %}
+            </span>
+          </span>
+          <span class="setting-input">
+            <input type="number" name="{{ key }}" value="{{ values[key] }}"
+                   min="{{ lead_limits[0] }}" max="{{ lead_limits[1] }}" step="1" inputmode="numeric" required>
+            days
+          </span>
+        </label>
+      {% endfor %}
+    </section>
+
+    <section class="card section">
+      <h3>Safety stock</h3>
+      <p class="hint">Extra days of cover on top of the lead time, in case an order is late.</p>
+      {% for key, label in [("safety_days_import", "Imports (Bien Xanh, Austral)"),
+                            ("safety_days_other", "Everyone else")] %}
+        <label class="setting-row">
+          <span class="setting-name"><strong>{{ label }}</strong>
+            <span class="hint">default {{ defaults[key] }}</span></span>
+          <span class="setting-input">
+            <input type="number" name="{{ key }}" value="{{ values[key] }}"
+                   min="{{ safety_limits[0] }}" max="{{ safety_limits[1] }}" step="1" inputmode="numeric" required>
+            days
+          </span>
+        </label>
+      {% endfor %}
+    </section>
+
+    <button type="submit">Save</button>
+  </form>
+{% endblock %}

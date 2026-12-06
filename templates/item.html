@@ -1,0 +1,142 @@
+{#
+  item.html: one item's page. Shows WHY it has its status (the card, with the PO on it),
+  the "I've ordered this" form and Dana's notes, lots (under-6-month lots highlighted),
+  and booked orders. Weekly sales and lines left out of demand sit behind "Show details".
+#}
+{% extends "base.html" %}
+{% from "_card.html" import item_card, stuck_card %}
+
+{% block title %}{{ code }} · Kestrel Bay{% endblock %}
+
+{% block content %}
+  <a href="/" class="back">← Monday screen</a>
+
+  {% if d is none %}
+    <article class="card"><h3>No item called {{ code }}</h3>
+      <p>Check the code, or go back to the Monday screen.</p></article>
+  {% else %}
+    {% set unit = unit_word(item.sell_uom) %}
+
+    {% if status %}
+      {{ item_card(status, link=false, extra_class="hero") }}
+    {% else %}
+      <article class="card hero stuck">
+        <div class="card-head"><span class="badge">NOT REORDERED</span><span class="code">{{ item.item_code }}</span></div>
+        <h2 class="page-title">{{ item.description | nice_name }}</h2>
+        <p class="why">This item isn't reordered ({{ "discontinued" if item.is_dead else "fresh items are out of scope" }}).</p>
+      </article>
+    {% endif %}
+
+    {% if message %}<p class="notice ok">{{ message }}</p>{% endif %}
+
+    {% if status %}
+      <section class="card section" id="order">
+        <h3>I've ordered this</h3>
+        {% if handled %}
+          {# Just saved: the message takes the form's place #}
+          <p class="notice ok">{{ handled }}</p>
+        {% else %}
+        {% if error %}<p class="notice bad">{{ error }}</p>{% endif %}
+        <form method="post" action="/item/{{ item.item_code }}/order" class="order-form">
+          <label>How many {{ unit }}
+            <input type="number" name="qty" min="0" step="any" inputmode="decimal" value="{{ form.qty }}" required>
+          </label>
+          <label>Arriving
+            <input type="date" name="expected_date" min="{{ today.isoformat() }}" value="{{ form.expected_date }}" required>
+            {% if usual_arrival %}<small>A new order usually arrives about {{ usual_arrival | nice_date }}</small>{% endif %}
+          </label>
+          <label class="wide">Note (optional)
+            <input type="text" name="note" maxlength="200" value="{{ form.note }}">
+          </label>
+          <button type="submit">Save</button>
+        </form>
+        {% if status.order_note %}
+          <p class="hint">Suggested: about {{ qty_unit(status.suggested_qty, item.sell_uom) }}. {{ status.order_note }}.</p>
+        {% elif status.gap_cover_qty %}
+          <p class="hint">To cover the gap: about {{ qty_unit(status.gap_cover_qty, item.sell_uom) }}.</p>
+        {% endif %}
+        {% endif %}
+        {% for m in manual_orders %}
+          <div class="note-row">
+            <span>You marked {{ qty_unit(m.qty, item.sell_uom) }}, arriving {{ m.expected_date | nice_date }}{% if m.note %} ({{ m.note }}){% endif %}.
+              <small>Clears when the PO shows up in BlueTide, or on {{ m.clears_on | nice_date }}.</small></span>
+            <form method="post" action="/item/{{ item.item_code }}/order/{{ m.id }}/remove">
+              <button type="submit" class="small">Remove</button></form>
+          </div>
+        {% endfor %}
+      </section>
+    {% endif %}
+
+    <section class="card section">
+      <h3>In stock <small>· {{ lots | length }} {{ "lot" if lots | length == 1 else "lots" }}</small></h3>
+      {% if lots %}
+        <table>
+          <tr><th>Where</th><th>Lot</th><th class="num">Qty</th><th>Expires</th></tr>
+          {% for l in lots %}
+            <tr>
+              <td>{{ l.location_name }}</td>
+              <td>{{ l.lot_no }}</td>
+              <td class="num">{{ qty_unit(l.qty, l.uom) }}</td>
+              {# Highlight only the date, and only when it is inside 6 months of today #}
+              <td>{% if l.short_life %}<span class="short-life">{{ l.expiry_date | nice_date }}</span>{% else %}{{ l.expiry_date | nice_date }}{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </table>
+      {% else %}<p>No stock.</p>{% endif %}
+    </section>
+
+    {% if stuck %}
+      <section class="card section">
+        <h3>Stuck with <small>· {{ stuck | length }} {{ "lot" if stuck | length == 1 else "lots" }}</small></h3>
+        {% for s in stuck %}{{ stuck_card(s, link=false) }}{% endfor %}
+      </section>
+    {% endif %}
+
+    <section class="card section">
+      <h3>Booked <small>· {{ open_orders | length }} open {{ "order" if open_orders | length == 1 else "orders" }}{% if open_orders %}, {{ qty_unit(open_orders | sum(attribute="qty"), item.sell_uom) }}{% endif %}</small></h3>
+      {% if open_orders %}
+        <table>
+          <tr><th>Customer</th><th>Order</th><th class="num">Qty</th><th>Ships</th></tr>
+          {% for o in open_orders %}
+            <tr><td>{{ o.customer_name }}</td><td>{{ o.order_no }}</td>
+                <td class="num">{{ qty_unit(o.qty, o.uom) }}</td><td>{{ o.ship_date | nice_date }}</td></tr>
+          {% endfor %}
+        </table>
+      {% else %}<p>Nothing booked.</p>{% endif %}
+    </section>
+
+    <details class="more">
+    <summary>Show details</summary>
+    <section class="card section">
+      <h3>Sales, last 8 weeks <small>· {{ qty_unit(weekly_total, item.sell_uom) }}{% if status and status.demand_8w %} = about {{ rate_text(status.demand_8w, item.sell_uom) }}{% endif %}</small></h3>
+      {% if status and status.demand_8w %}
+        <p class="hint">
+          Last 8 weeks: {{ rate_text(status.demand_8w, item.sell_uom) }}{{ " (used)" if status.demand_source == "8 weeks" }}
+          · Same weeks last year: {{ rate_text(status.demand_last_year, item.sell_uom) }}{{ " (used)" if status.demand_source == "last year" }}.
+        </p>
+      {% endif %}
+      <table class="weeks">
+        {% for w in weekly %}
+          <tr><td>Week of {{ w.week_start | nice_date }}</td>
+              <td class="bar-cell"><span class="bar" style="width: {{ (100 * w.qty / weekly_max) | round(0) }}%"></span></td>
+              <td class="num">{{ qty_unit(w.qty, item.sell_uom) }}</td></tr>
+        {% endfor %}
+      </table>
+    </section>
+
+    <section class="card section">
+      <h3>Left out of demand <small>· {{ excluded | length }} {{ "line" if excluded | length == 1 else "lines" }} in the last 8 weeks</small></h3>
+      {% if excluded %}
+        <table>
+          <tr><th>Order</th><th>Date</th><th>Customer</th><th class="num">Qty</th><th>Why left out</th></tr>
+          {% for x in excluded %}
+            <tr><td>{{ x.order_no }}</td><td>{{ x.order_date | nice_date }}</td><td>{{ x.customer_name }}</td>
+                <td class="num">{{ qty_unit(x.qty, x.uom) }}</td><td>{{ x.exclude_reason | replace("_", " ") }}</td></tr>
+          {% endfor %}
+        </table>
+      {% else %}<p>Nothing left out.</p>{% endif %}
+      {% if older_excluded %}<p class="hint">Plus {{ older_excluded }} older lines left out before that.</p>{% endif %}
+    </section>
+    </details>
+  {% endif %}
+{% endblock %}

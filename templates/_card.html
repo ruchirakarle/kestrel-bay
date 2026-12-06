@@ -1,0 +1,88 @@
+{#
+  _card.html: the item card, shared by the Monday screen and the item page.
+  Badge + code, name, key facts (To sell / Runs out / On order / Order about),
+  then ONE bold sentence. On the Monday screen (link=true) it ends with "See why →" and
+  "I've ordered this" (or "Handled · clears ..." once Dana has marked it).
+  On the item page (link=false) the longer explanation is shown under the sentence.
+  Use:  {% from "_card.html" import item_card %}  then  {{ item_card(r) }}
+  stuck_card(s): one short card per stuck lot (label, Harbor tag, item, lot line, value).
+#}
+{% macro item_card(r, link=true, extra_class="") %}
+  <article class="card status-{{ r.status | lower | replace(' ', '-') }} {{ extra_class }}">
+    <div class="card-head">
+      <span class="badge">{{ r.status_label }}</span>
+      <span class="code">{{ r.item_code }}</span>
+    </div>
+    {% if link %}
+      <h3>{{ r.description | nice_name }}</h3>
+    {% else %}
+      <h2 class="page-title">{{ r.description | nice_name }}</h2>
+    {% endif %}
+
+    <dl class="facts">
+      {% if r.available < 0 %}
+        <div><dt>Short</dt><dd>{{ qty_unit(0 - r.available, r.sell_uom) }}</dd></div>
+      {% else %}
+        <div><dt>To sell</dt><dd>{{ qty_unit(r.available, r.sell_uom) }}</dd></div>
+      {% endif %}
+      {# "Runs out" is left off when there's nothing to sell: Short / To sell 0 already says it #}
+      {% if r.days_now is none %}
+        <div><dt>Runs out</dt><dd>No recent sales</dd></div>
+      {% elif r.available > 0 %}
+        <div><dt>Runs out</dt><dd>{{ r.run_out_date | nice_date }}</dd></div>
+      {% endif %}
+      <div><dt>On order</dt><dd>
+        {% if r.incoming > 0 %}{{ qty_unit(r.incoming, r.sell_uom) }}
+          <small>{{ r.first_source }}, {{ "was due" if r.arrival_overdue else "arrives" }} {{ r.first_arrival | nice_date }}</small>
+        {% else %}Nothing{% endif %}
+      </dd></div>
+      {% if r.order_note %}
+        <div class="fact-order"><dt>Order about</dt><dd>{{ qty_unit(r.suggested_qty, r.sell_uom) }}
+          <small>{{ r.order_note }}</small></dd></div>
+      {% endif %}
+    </dl>
+    {% if r.on_hold > 0 %}<p class="hold-note">Plus {{ qty_unit(r.on_hold, r.sell_uom) }} on hold, not counted</p>{% endif %}
+
+    <p class="headline">{{ r.headline }}</p>
+
+    {% if link %}
+      <p class="card-links">
+        <a href="/item/{{ r.item_code }}">See why →</a>
+        {% if r.handled_clears_on %}
+          <span class="handled">Handled · clears when PO shows in BlueTide or {{ r.handled_clears_on | nice_date }}</span>
+        {% else %}
+          <a href="/item/{{ r.item_code }}#order" class="button-link">I've ordered this</a>
+        {% endif %}
+      </p>
+    {% else %}
+      {{ explanation(r) }}
+    {% endif %}
+  </article>
+{% endmacro %}
+
+{% macro explanation(r) %}
+  <p class="why">{{ r.details }}</p>
+  {% if r.action %}<p class="action"><strong>Next step:</strong> {{ r.action }}</p>{% endif %}
+{% endmacro %}
+
+{% macro stuck_card(s, link=true) %}
+  <article class="card stuck-card">
+    <div class="card-head">
+      <span>
+        <span class="badge {{ 'solid' if s.label == 'Expired' }}">{{ s.label }}</span>
+        {# No Harbor tag when the label already says Harbor #}
+        {% if s.location == "HCS" and s.label != "Long stock at Harbor" %}<span class="tag-harbor">Harbor</span>{% endif %}
+      </span>
+      <span class="code">{{ s.item_code }}</span>
+    </div>
+    {% if link %}<h3><a href="/item/{{ s.item_code }}">{{ s.description | nice_name }}</a></h3>{% endif %}
+    <p class="stuck-line">
+      Lot {{ s.lot_no }} · {{ s.location_name }} · {{ qty_unit(s.qty, s.uom) }} ·
+      {% if not s.expiry_date %}no expiry date
+      {% elif s.time_left == "Expired" %}expired {{ s.expiry_date | nice_date }}
+      {% else %}expires {{ s.expiry_date | nice_date }} ({{ s.time_left }}){% endif %}
+    </p>
+    {% if s.notes %}<p class="why">{{ s.notes[0] | upper }}{{ s.notes[1:] }}.</p>{% endif %}
+    <p class="stuck-value">${{ "{:,.0f}".format(s.value_at_risk) }} at risk</p>
+  </article>
+{% endmacro %}

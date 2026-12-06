@@ -1,0 +1,27 @@
+{#
+  base.html: the frame every page shares (header, phone-friendly settings,
+  the stylesheet). Other pages fill in the "content" block.
+#}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Kestrel Bay{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a href="/" class="brand">Kestrel Bay</a>
+      <nav class="top-links">
+        <span class="today">{{ today.strftime("%A, %b") }} {{ today.day }}</span>
+        <a href="/settings">Settings</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
