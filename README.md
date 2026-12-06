@@ -12,6 +12,9 @@ Don't trust a number? Click the item and it shows you why. Already ordered by ph
 
 Built with Python, FastAPI, Jinja, Postgres (Neon), and hosted on Render.
 
+## What was messy in the data
+The stock file had two nights in it (so everything counted twice), hold and damaged stock counted as on hand, and some case items received in pounds (lobster tails look like 425 cases but are really 83). Sales included transfers between buildings, free samples, returns and a one-off cruise order. Two PO lines were duplicated, and the system's Vietnam lead time was 8 weeks instead of 10–12. Each problem is cleaned or flagged in `load_data.py`; nothing is silently deleted. `customers.csv` and `price_list.csv` aren't used (prices are Marco's request, out of scope).
+
 ## Assumptions I made
 - "Today" is Mon, Nov 16, 2026. Stock comes from the Nov 15 count.
 - Stuff on hold, damaged, expired, or from old ZZ items doesn't count as stock. Pounds get converted to cases.
