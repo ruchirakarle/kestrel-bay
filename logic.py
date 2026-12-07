@@ -319,7 +319,9 @@ def item_status(days_now, days_with_incoming, need_days, days_to_arrival, incomi
 
 
 def suggested_qty(demand, need_days, available, incoming):
-    """How much to order: enough for need_days + 4 weeks, minus what we have. Never below 0."""
+    """How much to order: enough for need_days + 4 weeks, minus what we have. Never below 0.
+    Assumes customers WAIT when we run out (decided, see DECISIONS.md): counted from TODAY,
+    and booked orders we can't fill (available below 0) are added on."""
     if demand <= 0:
         return 0
     shortfall = demand * (need_days + TARGET_EXTRA_DAYS) - (available + incoming)

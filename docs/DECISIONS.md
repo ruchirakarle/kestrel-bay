@@ -52,6 +52,9 @@ Each entry: what we decided, why, and what we considered instead.
 
 - **Suggested order = daily sales x (lead time + safety + 28 days) - (to sell + on order)**, rounded up, never below 0. "Lasts until" = (to sell + on order + order) / daily sales, from today.
   Not rounded to pallets or containers (no minimums in the data; a next step).
+- **When we run out, customers wait for the delivery** (decided 2026-12-06). So the order covers from today to the target date, booked orders we can't fill are added on, and "lasts until" counts from today. LOB-T56: order about 503 cases, lasts until Mon, Jan 11, 2027.
+  Why: this is the safer choice for Dana. If customers really wait, a smaller order would leave her short again right after the delivery, and running out hurts her more than holding a little extra (same reason as the safe-end lead times). It is also the simpler formula to explain.
+  Instead: customers buy elsewhere (Marco would rather argue price than tell a chef "we're out"). Then the order covers safety + 4 weeks after it arrives, plus booked orders we can't fill, and "lasts until" counts from the arrival date. LOB-T56 would drop to about 324 cases. Rejected: it orders less, so if customers do wait, Dana runs short. Checked by `test_order_formula_customers_wait`.
 
 ## Stuck with
 
@@ -71,10 +74,6 @@ Each entry: what we decided, why, and what we considered instead.
 - **Short "Stuck with" description;** each card gives its own reason.
 - **One colour (teal), no pastels or gradients:** the first design looked AI-generated.
 - **Optional, not built yet:** a /data-notes page (the data issues are in the README and on each item page).
-
-## Open (needs a decision)
-
-- **When we run out, do customers wait or buy elsewhere?** The current order formula assumes they wait, so the order covers today until the target date and "lasts until" counts from today. If they buy elsewhere (Marco: he'd rather argue price than tell a chef "we're out"), the order should cover safety + 4 weeks after it arrives, plus booked orders we can't fill, and "lasts until" should count from the arrival date. LOB-T56 would drop from about 503 to about 324 cases.
 
 ## Repo
 

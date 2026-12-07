@@ -132,3 +132,9 @@
 
 - **What I did:** corrected "7 CSVs" to "5" in my notes; added caches and local settings to `.gitignore`; started Git (`git init`), created a private GitHub repo, and pushed. The first push was rejected because GitHub had added a starter commit; I checked it only had GitHub's starter files, then pushed my version over it.
 - **Checked:** no `.env` or `.venv` on GitHub.
+
+## 2026-12-06 Last decision: order formula
+- **My decision:** when we run out, customers wait for the delivery, so the current formula stays (LOB-T56: about 503 cases, lasts until Mon, Jan 11, 2027). The safer choice: ordering less would leave Dana short if customers do wait.
+- **Built (with Claude Code):** no formula change; one test that locks the rule in (`test_order_formula_customers_wait`), a note in `suggested_qty`'s docstring, and the decision moved from "Open" to "Order quantity" in DECISIONS.md.
+- **From now on:** no more code changes except bug fixes.
+- **Checked:** 106 tests pass.

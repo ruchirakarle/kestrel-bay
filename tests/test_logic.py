@@ -117,6 +117,20 @@ def test_work_out_item_by_hand():
     assert r["headline"] == "Runs out in 2 days, nothing on order. Order about 503 cases today."
 
 
+def test_order_formula_customers_wait(running):
+    """Decision (DECISIONS.md, Order quantity): when we run out, customers WAIT for the delivery.
+    So the order covers from TODAY to the target date, booked orders we can't fill are added on,
+    and "lasts until" counts from TODAY (not from the delivery date)."""
+    # Booked orders we can't fill (available below 0) are still owed, so they're added to the order
+    assert logic.suggested_qty(demand=10, need_days=28, available=0, incoming=0) == 560
+    assert logic.suggested_qty(demand=10, need_days=28, available=-5, incoming=0) == 565
+    # LOB-T56: (15 to sell + 0 on order + 503 ordered) / 9.25 a day = 56 days from Nov 16
+    r = running.loc["LOB-T56"]
+    assert r["suggested_qty"] == 503                       # "buy elsewhere" would give about 324
+    assert logic.lasts_until(r) == date(2027, 1, 11)
+    assert r["order_note"] == "That lasts until about Mon, Jan 11, 2027"
+
+
 def test_shr_1620_unchanged_after_tidy_up(running):
     """Same answer as before work_out_item() was pulled out of running_out()."""
     r = running.loc["SHR-1620"]

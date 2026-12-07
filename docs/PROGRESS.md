@@ -8,7 +8,7 @@
 - **Item page (`/item/{code}`):** the full "why", lots (6-month dates highlighted), booked orders, sales and left-out lines behind "Show details", and "I've ordered this" (clears when the PO shows up or after 14 days).
 - **Settings (`/settings`):** lead times and safety stock, editable; kept across data reloads.
 - **Look:** clean, one colour (teal), works on a phone.
-- **Tests:** 105 passing (`.\.venv\Scripts\python.exe -m pytest`).
+- **Tests:** 106 passing (`.\.venv\Scripts\python.exe -m pytest`).
 - **GitHub:** private repo pushed; `.env` and `.venv` not uploaded.
 
 ## Numbers to check after any change
@@ -21,7 +21,7 @@
 | Stuck with | 12 lots, $117,599 |
 
 ## Next
-1. **Order quantity: decide** whether customers wait or buy elsewhere when we're out (see DECISIONS.md, "Open"). Then update the tests and this file.
+1. ~~Order quantity~~ **Done 2026-12-06:** customers wait (the current formula). Test added. No more code changes except bugs.
 2. **Deploy to Render** (Build: `pip install -r requirements.txt`; Start: `uvicorn main:app --host 0.0.0.0 --port $PORT`; env vars `DATABASE_URL`, `PYTHON_VERSION=3.12`). Test the live link in a private window and on a phone.
 3. **Clean test data in Neon:** no test notes in `manual_orders`, settings back to defaults (don't delete `data_as_of`).
 4. **README:** what and why, assumptions, data issues, out of scope, next steps, how I used AI, live link.
