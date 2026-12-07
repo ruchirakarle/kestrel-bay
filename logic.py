@@ -82,6 +82,8 @@ def read_tables(conn):
     """Read every table the calculations need from Neon into pandas DataFrames."""
     tables = {}
     for name in TABLE_NAMES:
+        # The table names come from TABLE_NAMES (fixed in this file, never typed by a user),
+        # so putting them into the SQL with an f-string is safe.
         cur = conn.execute(f"SELECT * FROM {name}")
         columns = [col.name for col in cur.description]
         df = pd.DataFrame(cur.fetchall(), columns=columns)
@@ -302,16 +304,21 @@ def days_of_stock(qty, demand):
 
 def item_status(days_now, days_with_incoming, need_days, days_to_arrival, incoming,
                 arrival_overdue=False):
-    """Pick the status, checking in the order CLAUDE.md gives.
+    """Pick the status. The rules are checked in this order; the first one that fits wins:
 
-    CLAUDE.md's "GAP BEFORE PO" is split in two: SUPPLIER LATE (the first delivery is
-    already overdue) and RUNS OUT BEFORE DELIVERY (it's scheduled, but lands too late).
+    1. No sales                                         -> OK
+    2. Stock + orders last less than need_days          -> ORDER NOW
+    3. Something is on order, but stock runs out before it lands
+                                                        -> SUPPLIER LATE if that PO is overdue,
+                                                           else RUNS OUT BEFORE DELIVERY
+    4. Stock + orders last less than need_days + 14     -> ORDER SOON
+    5. Otherwise                                        -> OK
     """
     if days_now is None:  # no real sales, so nothing to run out of
         return OK
     if days_with_incoming < need_days:
         return ORDER_NOW
-    if incoming > 0 and days_now < days_to_arrival:  # the original "gap before PO" rule
+    if incoming > 0 and days_now < days_to_arrival:  # runs out before the first delivery lands
         return SUPPLIER_LATE if arrival_overdue else RUNS_OUT_FIRST
     if days_with_incoming < need_days + SOON_EXTRA_DAYS:
         return ORDER_SOON
@@ -329,7 +336,9 @@ def suggested_qty(demand, need_days, available, incoming):
 
 
 def gap_cover_qty(demand, days_now, days_to_arrival):
-    """For RUNS OUT BEFORE DELIVERY: gap days x daily sales, rounded up."""
+    """For RUNS OUT BEFORE DELIVERY.
+    gap days = days until the PO lands - days the stock lasts;
+    amount = gap days x daily sales, rounded up."""
     gap_days = days_to_arrival - max(0, days_now)
     return max(0, math.ceil(round(demand * gap_days, 6))), gap_days
 
@@ -635,6 +644,8 @@ def stuck_lots(tables):
     """One row per stuck lot, worst first: expired lots at the top, then by expiry date
     (lots with no expiry date last). Quantity is in the item's selling unit."""
     items = tables["items"].set_index("item_code")
+    # This calls running_out() again just to get each item's daily sales. Fine at this size;
+    # with more data, work it out once and pass it in.
     demand = running_out(tables).set_index("item_code")["daily_demand"]
     at_harbor = harbor_stock(tables["lots"])
 

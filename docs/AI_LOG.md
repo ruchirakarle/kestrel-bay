@@ -138,3 +138,7 @@
 - **Built (with Claude Code):** no formula change; one test that locks the rule in (`test_order_formula_customers_wait`), a note in `suggested_qty`'s docstring, and the decision moved from "Open" to "Order quantity" in DECISIONS.md.
 - **From now on:** no more code changes except bug fixes.
 - **Checked:** 106 tests pass.
+
+## 2026-12-07 Comments only in logic.py
+- **My brief:** comment changes only, no code or behaviour changes: the 5 status rules in check order in `item_status`; why the f-string SQL in `read_tables` is safe (table names are fixed in code); the gap formula in `gap_cover_qty`; a note that `stuck_lots` calls `running_out()` again (fine at this size).
+- **Checked:** 106 tests pass; read the diff: only comments and docstrings changed.
